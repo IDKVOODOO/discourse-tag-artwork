@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 # name: discourse-tag-artwork
 # about: Manage tag logos and banner images from the tag editor
-# version: 1.0.0
+# version: 1.0.1
 # authors: M8WTF
 
 after_initialize do
@@ -19,9 +19,7 @@ after_initialize do
 
   Tag.has_one :m8_tag_artwork, class_name: "M8TagArtwork", dependent: :destroy
   add_to_serializer(:site, :m8_tag_artwork_enabled) { true }
-  %i[tag_settings detailed_tag].each do |serializer|
-    add_to_serializer(serializer, :m8_artwork) { M8TagArtwork.for_tag(object) }
-  end
+  add_to_serializer(:detailed_tag, :m8_artwork) { M8TagArtwork.for_tag(object) }
 
   TagsController.around_action only: :update_settings do |controller, action|
     changes = controller.params.dig(:tag_settings, :m8_artwork)
